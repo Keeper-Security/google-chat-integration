@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-22
+
+### Added
+
+- Kubernetes support: in a Kubernetes pod, `localhost` in the Commander service URL is replaced with
+  the Commander service name (`COMMANDER_HOST`, default `commander-gchat`), as it already was in
+  Docker, so the app can reach Commander Service Mode when deployed to Kubernetes.
+
+### Changed
+
+- The container runs as the numeric user `1000:1000`, so Kubernetes `runAsNonRoot` policies accept it,
+  and `/app/logs` is writable by that user.
+
 ## [1.1.4] - 2026-10-13
 
 ### Changed
@@ -88,6 +101,7 @@ Initial release.
 - Multi-architecture container image published to `keeper/gchat-app` for `linux/amd64` and
   `linux/arm64`.
 
+[1.2.0]: https://github.com/Keeper-Security/google-chat-integration/releases/tag/v1.2.0
 [1.1.4]: https://github.com/Keeper-Security/google-chat-integration/releases/tag/v1.1.4
 [1.1.3]: https://github.com/Keeper-Security/google-chat-integration/releases/tag/v1.1.3
 [1.1.2]: https://github.com/Keeper-Security/google-chat-integration/releases/tag/v1.1.2
