@@ -22,12 +22,22 @@ export function isRunningInDocker() {
 }
 
 /**
- * Replace localhost with the compose service name so containers can reach Commander.
+ * @returns {boolean}
+ */
+export function isRunningInKubernetes() {
+  return (
+    Boolean(process.env.KUBERNETES_SERVICE_HOST) ||
+    fs.existsSync('/var/run/secrets/kubernetes.io/serviceaccount')
+  );
+}
+
+/**
+ * Replace localhost with the compose service name (Docker/Kubernetes) so containers can reach Commander.
  * @param {string} serviceUrl
  * @param {string} [host]
  */
 export function fixServiceUrlForDocker(serviceUrl, host = 'commander-gchat') {
-  if (!serviceUrl || !isRunningInDocker()) return serviceUrl;
+  if (!serviceUrl || !(isRunningInDocker() || isRunningInKubernetes())) return serviceUrl;
   const target = process.env.COMMANDER_HOST || host;
   return String(serviceUrl)
     .replace(/localhost/gi, target)
