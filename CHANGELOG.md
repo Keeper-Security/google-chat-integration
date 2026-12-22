@@ -1,9 +1,21 @@
 # Changelog
 
-All notable changes to this project are documented in this file.
+All notable changes to the Keeper Google Chat app are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
-adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.2.1] - 2026-12-22
+
+### Changed
+
+- The image is based on Node.js 24 (`node:24-alpine`). The app now requires Node.js 22 or later.
+- Updated `@google-cloud/pubsub` to 6.5.1, `@google-apps/chat` to 0.37.0 and the Keeper Secrets Manager SDK
+  to 18.0.0.
+- Removed the unused `pino` and `google-auth-library` dependencies.
+
+### Security
+
+- Improved log handling: sensitive values are redacted from log output, and each log call writes a single line.
+- Updated dependencies to clear all open advisories, including `cross-spawn`, `protobufjs`, `glob` and `minimatch`.
+- The workflows pin their actions to commit SHAs.
 
 ## [1.2.0] - 2026-12-22
 
@@ -101,6 +113,7 @@ Initial release.
 - Multi-architecture container image published to `keeper/gchat-app` for `linux/amd64` and
   `linux/arm64`.
 
+[1.2.1]: https://github.com/Keeper-Security/google-chat-integration/releases/tag/v1.2.1
 [1.2.0]: https://github.com/Keeper-Security/google-chat-integration/releases/tag/v1.2.0
 [1.1.4]: https://github.com/Keeper-Security/google-chat-integration/releases/tag/v1.1.4
 [1.1.3]: https://github.com/Keeper-Security/google-chat-integration/releases/tag/v1.1.3

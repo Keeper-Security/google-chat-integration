@@ -23,6 +23,26 @@ const DEFAULT_LOG_FILE = path.join(PROJECT_ROOT, 'logs', 'keeper_google_chat.log
 /** @type {KeeperLogger|null} */
 let loggerInstance = null;
 
+// Keys whose values are never written to logs, at any depth.
+const SENSITIVE_KEY = /pass(word)?|secret|token|api[-_]?key|private[-_]?key|credential|authorization|cookie/i;
+
+/**
+ * JSON.stringify replacer that redacts sensitive keys.
+ * @param {string} key
+ * @param {unknown} value
+ */
+function redactReplacer(key, value) {
+  return key && SENSITIVE_KEY.test(key) ? '[REDACTED]' : value;
+}
+
+/**
+ * Collapse control characters (including CR/LF) so one call always writes one log line.
+ * @param {string} text
+ */
+function oneLine(text) {
+  return text.replace(/[\u0000-\u001f\u007f]+/g, ' ');
+}
+
 /**
  * @param {unknown} value
  */
@@ -35,7 +55,7 @@ function formatErr(value) {
     // Commander submitError() shape: { success, error_code, error }
     if (obj.error != null && String(obj.error)) return String(obj.error);
     try {
-      return JSON.stringify(value);
+      return JSON.stringify(value, redactReplacer);
     } catch {
       return String(value);
     }
@@ -52,13 +72,17 @@ function formatContext(obj, skip = new Set()) {
   const parts = [];
   for (const [key, value] of Object.entries(obj)) {
     if (skip.has(key) || value === undefined) continue;
+    if (SENSITIVE_KEY.test(key)) {
+      parts.push(`${key}=[REDACTED]`);
+      continue;
+    }
     if (value instanceof Error) {
       parts.push(`${key}=${value.message || String(value)}`);
       continue;
     }
     if (typeof value === 'object' && value !== null) {
       try {
-        parts.push(`${key}=${JSON.stringify(value)}`);
+        parts.push(`${key}=${JSON.stringify(value, redactReplacer)}`);
       } catch {
         parts.push(`${key}=[object]`);
       }
@@ -101,7 +125,7 @@ function formatMessage(args) {
     return ctx ? `${msg} ${ctx}` : msg;
   }
   if (args[0] && typeof args[0] === 'object') {
-    return formatContext(/** @type {Record<string, unknown>} */ (args[0])) || JSON.stringify(args[0]);
+    return formatContext(/** @type {Record<string, unknown>} */ (args[0])) || JSON.stringify(args[0], redactReplacer);
   }
   return String(args[0]);
 }
@@ -135,7 +159,7 @@ class KeeperLogger {
    * @param {unknown[]} args
    */
   _write(level, args) {
-    const message = formatMessage(args);
+    const message = oneLine(formatMessage(args));
     const line = `[${level}] ${message}`;
     if (level === 'ERROR') {
       console.error(line);
